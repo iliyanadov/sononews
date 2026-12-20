@@ -1,4 +1,5 @@
 import { XScraperAdapter } from '@sononews/shared';
+import { BlipbirdAdapter } from './blipbird.adapter';
 import { MockXScraperAdapter } from './mock.adapter';
 import { TwitterAPIIoAdapter } from './twitterapiio.adapter';
 
@@ -11,19 +12,20 @@ export function getScraper(): XScraperAdapter {
 
   const apiKey = process.env.TWITTER_API_KEY;
 
-  // Use real API if explicitly disabled mock mode AND we have an API key
-  const useMock = process.env.USE_MOCK_SCRAPER !== 'false' || !apiKey;
-
-  if (useMock) {
-    console.log('📭 Using MockXScraperAdapter (development mode)');
+  const blipbirdKey = process.env.SONONEWS_BLIPBIRD_KEY?.trim();
+  if (process.env.USE_MOCK_SCRAPER !== 'false') {
     scraperInstance = new MockXScraperAdapter();
-  } else {
-    console.log('🐦 Using TwitterAPI.io adapter');
+  } else if (blipbirdKey) {
+    scraperInstance = new BlipbirdAdapter(blipbirdKey);
+  } else if (apiKey) {
     scraperInstance = new TwitterAPIIoAdapter(apiKey);
+  } else {
+    console.log('No live scraper key configured, using mock data');
+    scraperInstance = new MockXScraperAdapter();
   }
 
   return scraperInstance;
 }
 
 export { MockXScraperAdapter, TwitterAPIIoAdapter };
-export * from './types';
+export type { ScrapedPost, XScraperAdapter } from './types';

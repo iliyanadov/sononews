@@ -9,7 +9,7 @@ A full-stack web tool that monitors the X/Twitter account @Kurrco for hip-hop ne
 - **Backend**: Node.js with Express, TypeScript
 - **Database**: PostgreSQL with Prisma ORM
 - **Job Queue**: BullMQ with Redis
-- **X Data Source**: TwitterAPI.io (REST API, pay-as-you-go)
+- **X Data Source**: mock by default, optional paid API for live posts
 - **AI**: Gemini 2.5 Flash (development), Claude Haiku 4.5 (production)
 - **Image Search**: Google Custom Search JSON API
 
@@ -89,7 +89,8 @@ cp .env.example .env
 
 Edit `.env` and add your API keys:
 - `ANTHROPIC_API_KEY`: Get from [console.anthropic.com](https://console.anthropic.com)
-- `TWITTER_API_KEY`: Get from [twitterapi.io](https://twitterapi.io) (optional, mock adapter used in dev)
+- For live monitoring, set `USE_MOCK_SCRAPER=false` and `SONONEWS_BLIPBIRD_KEY` on the worker, then restart it. This opts into paid reads and takes precedence over the legacy `TWITTER_API_KEY`. Each poll reads one page by handle. Individual like refreshes use a separate post lookup.
+- To stop live reads, restore `USE_MOCK_SCRAPER=true` and restart. Removing only the new key restores the previous selection, including the discontinued TwitterAPI.io path if a legacy key is present.
 - `GOOGLE_CSE_API_KEY` and `GOOGLE_CSE_ID`: Get from [Google Cloud Console](https://console.cloud.google.com)
 
 ### 5. Run the Prisma migration
